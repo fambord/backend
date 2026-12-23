@@ -27,6 +27,7 @@
 - Tests: Jest, `*.spec.ts` for unit tests (mock repositories), e2e tests in `test/`
 
 ## Local Development
+- Node 24 LTS (>=24.15, see `.nvmrc`); CI and r2d2 use the same version
 - Copy `.env.example` to `.env`; needs a local Postgres
 - `npm run start:dev` serves on `http://localhost:3000`; Swagger UI at `/v1/swagger`
 - New env vars: add them to `.env.example` and to the `.env` step in `.github/workflows/deploy-r2d2.yml` (as repo secrets)
@@ -39,6 +40,14 @@ npm run build
 npm run test
 npm run test:e2e   # needs Postgres and DB_*/JWT_* env vars
 ```
+- NestJS 12 packages are ESM-only and loaded via `require(esm)`; Jest needs Node 24.9+ and `--experimental-vm-modules` (already in the `test*` scripts; set `NODE_OPTIONS=--experimental-vm-modules` for IDE test runners)
+
+## Dependencies
+- Move all `@nestjs/*` packages to the same major together
+- Install with a 7-day release cooldown, e.g. `npm install --before=<date 7 days ago>`
+- Keep `@types/node` on the runtime's major (24), not the latest
+- TypeScript stays on 6.0.x until ts-jest, typescript-eslint and `@nestjs/cli` support 7; `ts-loader` stays on 9.x for the same reason
+- Do not reformat `src/database/migrations/` (`npm run format` touches the generated InitSchema migration; revert it)
 
 ## Git Workflow
 - Feature branches → `development` → `r2d2` (test server deploy)

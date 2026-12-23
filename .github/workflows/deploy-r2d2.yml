@@ -57,5 +57,6 @@ jobs:
           cp package.json package-lock.json .env "$APP_DIR/"
           cd "$APP_DIR"
           npm ci --omit=dev
-          pm2 restart fambord-api || pm2 start dist/main.js --name fambord-api
+          pm2 delete fambord-api || true
+          pm2 start dist/main.js --name fambord-api
           pm2 save

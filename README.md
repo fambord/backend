@@ -13,7 +13,7 @@ A NestJS REST API backed by PostgreSQL that powers the Fambord webapp.
 
 ## Prerequisites
 
-- Node.js 20
+- Node.js 24 LTS (>=24.15, see `.nvmrc`)
 - PostgreSQL 16
 
 ## Database Setup
@@ -166,7 +166,7 @@ Adding a new env var? Add it in three places: `.env.example`, the `Create .env` 
 > Starting point based on the deploy workflow. Verify it against the actual r2d2 configuration.
 
 1. Register a [self-hosted GitHub Actions runner](https://docs.github.com/en/actions/hosting-your-own-runners) for this repo on r2d2, and install it as a service.
-2. Install Node.js 20, `rsync`, and pm2:
+2. Install Node.js 24 LTS, `rsync`, and pm2:
 
    ```bash
    npm install -g pm2
