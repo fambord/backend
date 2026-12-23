@@ -17,22 +17,45 @@ jobs:
           node-version: 20
 
       - name: Create .env
+        env:
+          PORT: ${{ secrets.PORT }}
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_PORT: ${{ secrets.DB_PORT }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          JWT_EXPIRATION: ${{ secrets.JWT_EXPIRATION }}
+          ALLOWANCE_POINTS_PER_DOLLAR: ${{ secrets.ALLOWANCE_POINTS_PER_DOLLAR }}
         run: |
           cat <<EOF > .env
           NODE_ENV=production
-          PORT=${{ secrets.PORT }}
-          DB_HOST=${{ secrets.DB_HOST }}
-          DB_PORT=${{ secrets.DB_PORT }}
-          DB_USERNAME=${{ secrets.DB_USERNAME }}
-          DB_PASSWORD=${{ secrets.DB_PASSWORD }}
-          DB_NAME=${{ secrets.DB_NAME }}
-          JWT_SECRET=${{ secrets.JWT_SECRET }}
-          JWT_EXPIRATION=${{ secrets.JWT_EXPIRATION }}
-          ALLOWANCE_POINTS_PER_DOLLAR=${{ secrets.ALLOWANCE_POINTS_PER_DOLLAR }}
+          PORT=$PORT
+          DB_HOST=$DB_HOST
+          DB_PORT=$DB_PORT
+          DB_USERNAME=$DB_USERNAME
+          DB_PASSWORD=$DB_PASSWORD
+          DB_NAME=$DB_NAME
+          JWT_SECRET=$JWT_SECRET
+          JWT_EXPIRATION=$JWT_EXPIRATION
+          ALLOWANCE_POINTS_PER_DOLLAR=$ALLOWANCE_POINTS_PER_DOLLAR
           EOF
+          
+      - name: Install & Build
+        run: |
+          npm ci
+          npm run build
 
-      - run: npm ci
-      - run: npm install -g @nestjs/cli
-      - run: npm run build
-      - run: npm run migration:run:prod
-      - run: pm2 restart fambord-api || pm2 start dist/main.js --name fambord-api
+      - name: Run Database Migrations
+        run: npm run migration:run:prod
+
+      - name: Deploy to App Directory
+        run: |
+          APP_DIR="$HOME/apps/fambord-api"
+          mkdir -p "$APP_DIR"
+          rsync -av --delete dist/ "$APP_DIR/dist/"
+          cp package.json package-lock.json .env "$APP_DIR/"
+          cd "$APP_DIR"
+          npm ci --omit=dev
+          pm2 restart fambord-api || pm2 start dist/main.js --name fambord-api
+          pm2 save
