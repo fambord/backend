@@ -36,7 +36,11 @@ export class ExampleService {
 
   async findAllSummaries(): Promise<ExampleSummaryDto[]> {
     return this.exampleRepository.find({
-      select: ['name', 'count', 'isActive'],
+      select: {
+        name: true,
+        count: true,
+        isActive: true,
+      },
     });
   }
 }

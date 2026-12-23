@@ -22,7 +22,11 @@ export class TasksService {
 
   async findAll(): Promise<Task[]> {
     return await this.tasksRepository.find({
-      relations: ['assignments', 'assignments.user'],
+      relations: {
+        assignments: {
+          user: true,
+        },
+      },
       select: {
         id: true,
         sequenceNumber: true,

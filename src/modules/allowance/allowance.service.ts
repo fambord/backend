@@ -46,7 +46,9 @@ export class AllowanceService {
     const rate = this.getRatePointsPerDollar();
 
     const profiles = await this.userProfileRepository.find({
-      relations: ['user'],
+      relations: {
+        user: true,
+      },
       where: {
         user: { group: UserGroup.KID },
       },
@@ -69,7 +71,9 @@ export class AllowanceService {
 
     const profile = await this.userProfileRepository.findOne({
       where: { userId },
-      relations: ['user'],
+      relations: {
+        user: true,
+      },
     });
 
     if (!profile) {
