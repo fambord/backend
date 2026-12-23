@@ -1,6 +1,6 @@
 import { join } from 'path';
 
-export const getTypeOrmPaths = (fromDir: string) => ({
-  entities: join(fromDir, 'modules', '**', '*.entity.{ts,js}'),
-  migrations: join(fromDir, 'database', 'migrations', '*.{ts,js}'),
+export const getTypeOrmPaths = (fromDir: string, extensions = '{ts,js}') => ({
+  entities: join(fromDir, 'modules', '**', `*.entity.${extensions}`),
+  migrations: join(fromDir, 'database', 'migrations', `*.${extensions}`),
 });

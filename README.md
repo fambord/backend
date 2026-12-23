@@ -9,7 +9,7 @@ A NestJS REST API backed by PostgreSQL that powers the Fambord webapp.
 - [PostgreSQL](https://www.postgresql.org) - Database
 - [Passport](https://www.passportjs.org) + JWT - Authentication
 - [Swagger / OpenAPI](https://docs.nestjs.com/openapi/introduction) - API documentation
-- [Jest](https://jestjs.io) - Unit and e2e tests
+- [Vitest](https://vitest.dev) - Unit and e2e tests
 
 ## Prerequisites
 
