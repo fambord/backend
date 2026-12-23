@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectEntityManager, InjectRepository } from '@nestjs/typeorm';
 import { AllowanceLedger } from 'src/modules/allowance/entities/allowance-ledger.entity';
 import { UserProfile } from 'src/modules/users/entities/user-profile.entity';

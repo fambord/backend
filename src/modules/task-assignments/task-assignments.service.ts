@@ -67,9 +67,9 @@ export class TaskAssignmentsService {
         {
           task: { id: taskId },
           user: { id: userId },
-          status: 'PENDING_APPROVAL'
+          status: 'PENDING_APPROVAL',
         },
-        { status: 'REJECTED', note: 'User unassigned from task' }
+        { status: 'REJECTED', note: 'User unassigned from task' },
       );
     }
 

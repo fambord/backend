@@ -1,12 +1,14 @@
 ---
-description: Scaffold a new NestJS module with controller, service, DTOs, and entity
+name: new-module
+description: Scaffold a new NestJS module with controller, service, DTOs, entity, and migration
+argument-hint: "[module-name]"
 ---
 
-# New Module Workflow
+# New Module
 
-When asked to create a new module, follow these steps exactly:
+Create a new module named after the argument. Use `src/modules/example/` as the reference implementation. Follow these steps exactly.
 
-## 1. Create the module directory structure
+## 1. Directory structure
 
 ```
 src/modules/[module-name]/
@@ -22,37 +24,36 @@ src/modules/[module-name]/
 
 ## 2. Entity
 
-- Use `@PrimaryGeneratedColumn('uuid')` for the id
+- `@PrimaryGeneratedColumn('uuid')` for the id
 - Include `@CreateDateColumn()` and `@UpdateDateColumn()`
 - Define all columns with appropriate TypeORM decorators
 - Add relationship decorators if needed
 
 ## 3. DTOs
 
-- Create DTO: use `class-validator` decorators on every field
-- Create DTO: use `@ApiProperty()` on every field
+- Create DTO: `class-validator` decorators and `@ApiProperty()` on every field
 - Update DTO: `export class UpdateDto extends PartialType(CreateDto) {}`
 
 ## 4. Service
 
 - Inject repository with `@InjectRepository(Entity)`
 - Implement: create, findAll, findOne, update, remove
-- Use `NotFoundException` when entity not found
-- Use `this.repository.create()` then `this.repository.save()` for inserts
-- Use `this.repository.merge()` then `this.repository.save()` for updates
+- Throw `NotFoundException` when entity not found
+- Inserts: `this.repository.create()` then `this.repository.save()`
+- Updates: `this.repository.merge()` then `this.repository.save()`
 
 ## 5. Controller
 
-- Add `@ApiTags('ModuleName')` and `@Controller('module-name')`
-- Add `@ApiOperation({ summary: '...' })` on every endpoint
-- Add `@ApiResponse()` decorators for status codes
-- Keep controller thin — delegate to service
+- `@ApiTags('ModuleName')` and `@Controller('module-name')`
+- `@ApiOperation({ summary: '...' })` and `@ApiResponse()` on every endpoint
+- Auth guards aren't applied anywhere yet; ask the user which roles should access the endpoints before adding any
+- Keep it thin; delegate to the service
 
 ## 6. Module
 
 - Import `TypeOrmModule.forFeature([Entity])`
 - Register controller and service
-- Export service if other modules need it
+- Export the service if other modules need it
 
 ## 7. Register in AppModule
 
@@ -62,4 +63,12 @@ src/modules/[module-name]/
 
 ```bash
 npm run typeorm -- migration:generate -d src/config/data-source.ts src/database/migrations/Add[ModuleName]Table
+```
+
+## 9. Verify
+
+```bash
+npm run lint
+npm run build
+npm run test
 ```

@@ -28,27 +28,31 @@ export class TaskApprovalsService {
     private pointsService: PointsService,
   ) {}
 
-  async getApprovals(
-    filters?: Partial<TaskApproval>,
-  ): Promise<ApprovalDto[]> {
+  async getApprovals(filters?: Partial<TaskApproval>): Promise<ApprovalDto[]> {
     const queryOptions = {
-      relations: ['task', 'user', 'user.profile', 'approvedBy', 'approvedBy.profile'],
+      relations: [
+        'task',
+        'user',
+        'user.profile',
+        'approvedBy',
+        'approvedBy.profile',
+      ],
       select: {
         id: true,
         status: true,
         approvedBy: {
           id: true,
           profile: {
-            avatarUrl: true
-          }
+            avatarUrl: true,
+          },
         },
         approvedAt: true,
         completedAt: true,
         user: {
           id: true,
           profile: {
-            avatarUrl: true
-          }
+            avatarUrl: true,
+          },
         },
         task: {
           id: true,
@@ -79,7 +83,10 @@ export class TaskApprovalsService {
     return this.getApprovals({ status: 'PENDING_APPROVAL' });
   }
 
-  async getApprovalCountsByPeriod(period: 'daily' | 'weekly' | 'monthly', userId?: string): Promise<number> {
+  async getApprovalCountsByPeriod(
+    period: 'daily' | 'weekly' | 'monthly',
+    userId?: string,
+  ): Promise<number> {
     const now = new Date();
     let startDate: Date;
 
@@ -98,7 +105,7 @@ export class TaskApprovalsService {
     // Build where clause
     const whereClause: any = {
       status: 'APPROVED',
-      approvedAt: MoreThanOrEqual(startDate)
+      approvedAt: MoreThanOrEqual(startDate),
     };
 
     // Add user filter if provided
@@ -107,13 +114,11 @@ export class TaskApprovalsService {
     }
 
     return this.taskApprovalRepository.count({
-      where: whereClause
+      where: whereClause,
     });
   }
 
-  async getPendingApprovalsByUser(
-    userId: string,
-  ): Promise<ApprovalDto[]> {
+  async getPendingApprovalsByUser(userId: string): Promise<ApprovalDto[]> {
     const approvals = this.taskApprovalRepository.find({
       where: {
         status: 'PENDING_APPROVAL',
@@ -138,9 +143,7 @@ export class TaskApprovalsService {
         },
       },
     });
-    return (await approvals).map(
-      (approval) => new ApprovalDto(approval),
-    );
+    return (await approvals).map((approval) => new ApprovalDto(approval));
   }
 
   async approveTask(
@@ -255,7 +258,9 @@ export class TaskApprovalsService {
             currentAssignment,
           );
         } else if (
-          ['DAILY', 'WEEKLY', 'MONTHLY', 'REPEAT'].includes(approval.task.frequency)
+          ['DAILY', 'WEEKLY', 'MONTHLY', 'REPEAT'].includes(
+            approval.task.frequency,
+          )
         ) {
           await this.handleRecurringTask(
             transactionalEntityManager,

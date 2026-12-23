@@ -1,0 +1,58 @@
+# Fambord Backend
+
+## Stack
+- NestJS REST API, TypeORM, PostgreSQL
+- JWT auth with Passport
+- Swagger/OpenAPI on all endpoints
+- URI versioning, default version 1 (`/v1/...`); global `ValidationPipe`
+
+## Code Style
+- Single quotes, semicolons, 2-space indent, trailing commas (`npm run format` runs Prettier)
+- kebab-case file names (e.g., `task-assignments.service.ts`)
+- PascalCase classes, camelCase methods/variables
+- Imports: `src/...` paths across modules, `./` within a module; follow neighboring files
+- TypeScript is not strict (`strictNullChecks` and `noImplicitAny` off), but avoid `any` in new code
+- Constructor injection; repositories via `@InjectRepository()`
+- Thin controllers, business logic in services
+- Use NestJS built-in exceptions (`NotFoundException`, `ConflictException`, etc.)
+- Prefer `find()` with options over raw queries
+
+## Structure
+- Modules in `src/modules/[name]/`: `[name].module.ts`, `.controller.ts`, `.service.ts`, `dto/`, `entities/`
+- `src/modules/example/` is an unregistered reference module; use it as a template
+- Data source: `src/config/data-source.ts`; migrations: `src/database/migrations/`
+- Auth: `src/modules/auth/jwt.strategy.ts`, `guards/roles.guard.ts`, `decorators/roles.decorator.ts` (`@Roles(...)`)
+- User groups: admin, parent, kid, guest (`UserGroup` enum in `src/modules/users/entities/user.entity.ts`)
+- Auth guards are not applied to any endpoint yet. Don't invent a guard pattern; ask before adding auth to endpoints
+- Tests: Jest, `*.spec.ts` for unit tests (mock repositories), e2e tests in `test/`
+
+## Local Development
+- Copy `.env.example` to `.env`; needs a local Postgres
+- `npm run start:dev` serves on `http://localhost:3000`; Swagger UI at `/v1/swagger`
+- New env vars: add them to `.env.example` and to the `.env` step in `.github/workflows/deploy-r2d2.yml` (as repo secrets)
+
+## Verification
+Run these before you finish a task. They match CI:
+```bash
+npm run lint       # runs with --fix, so it can modify files
+npm run build
+npm run test
+npm run test:e2e   # needs Postgres and DB_*/JWT_* env vars
+```
+
+## Git Workflow
+- Feature branches → `development` → `r2d2` (test server deploy)
+- CI runs on `development` pushes and `r2d2` PRs
+- A merge into `r2d2` deploys and runs `migration:run:prod` automatically
+
+## Skills
+- `/new-module` — scaffold a new NestJS module
+- `/optimize-codebase` — audit code quality, security, performance
+
+## Do NOT
+- Add comments or documentation unless asked
+- Modify migrations that have already been run
+- Use `synchronize: true` in TypeORM config
+- Hardcode secrets or configuration values
+- Expose passwords or sensitive data in responses
+- Delete or weaken existing tests
