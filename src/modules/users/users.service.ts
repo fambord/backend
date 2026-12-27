@@ -6,11 +6,16 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserProfileDto } from 'src/modules/users/dto/user-profile.dto';
 import { UserProfile } from 'src/modules/users/entities/user-profile.entity';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, FindOptionsSelect, Repository } from 'typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
 import { User, UserGroup } from './entities/user.entity';
 
-const USER_SELECT_FIELDS: (keyof User)[] = ['id', 'username', 'email', 'group'];
+const USER_SELECT_FIELDS: FindOptionsSelect<User> = {
+  id: true,
+  username: true,
+  email: true,
+  group: true,
+};
 
 @Injectable()
 export class UsersService {
@@ -38,7 +43,12 @@ export class UsersService {
   async findByUsername(username: string): Promise<User | undefined> {
     return this.usersRepository.findOne({
       where: { username },
-      select: ['id', 'username', 'password', 'group'],
+      select: {
+        id: true,
+        username: true,
+        password: true,
+        group: true,
+      },
     });
   }
 
@@ -46,8 +56,15 @@ export class UsersService {
     try {
       return await this.usersRepository.find({
         where: { group },
-        relations: ['profile'],
-        select: ['username', 'email', 'group', 'profile'],
+        relations: {
+          profile: true,
+        },
+        select: {
+          username: true,
+          email: true,
+          group: true,
+          profile: true,
+        },
       });
     } catch (error) {
       console.error('Error in findByGroup:', error);
@@ -58,7 +75,9 @@ export class UsersService {
   async checkUsername(username: string): Promise<User | undefined> {
     return this.usersRepository.findOne({
       where: { username },
-      select: ['username'],
+      select: {
+        username: true,
+      },
     });
   }
 
@@ -117,7 +136,9 @@ export class UsersService {
   async getProfile(userId: string): Promise<UserProfileDto> {
     const profile = await this.userProfileRepository.findOne({
       where: { user: { id: userId } },
-      relations: ['user'],
+      relations: {
+        user: true,
+      },
     });
 
     if (!profile) {

@@ -24,9 +24,10 @@
 - Auth: `src/modules/auth/jwt.strategy.ts`, `guards/roles.guard.ts`, `decorators/roles.decorator.ts` (`@Roles(...)`)
 - User groups: admin, parent, kid, guest (`UserGroup` enum in `src/modules/users/entities/user.entity.ts`)
 - Auth guards are not applied to any endpoint yet. Don't invent a guard pattern; ask before adding auth to endpoints
-- Tests: Jest, `*.spec.ts` for unit tests (mock repositories), e2e tests in `test/`
+- Tests: Vitest with globals (`describe`, `it`, `vi`), `*.spec.ts` unit tests in `src/` (mock repositories), `*.e2e-spec.ts` in `test/`; `vitest.config.mts` defines the `unit` and `e2e` projects
 
 ## Local Development
+- Node 24 LTS (>=24.15, see `.nvmrc`); CI and r2d2 use the same version
 - Copy `.env.example` to `.env`; needs a local Postgres
 - `npm run start:dev` serves on `http://localhost:3000`; Swagger UI at `/v1/swagger`
 - New env vars: add them to `.env.example` and to the `.env` step in `.github/workflows/deploy-r2d2.yml` (as repo secrets)
@@ -39,6 +40,15 @@ npm run build
 npm run test
 npm run test:e2e   # needs Postgres and DB_*/JWT_* env vars
 ```
+- Vitest compiles tests with SWC (`unplugin-swc`) so decorator metadata works
+- The app's TypeORM config only globs compiled `.js` entities and relies on `autoLoadEntities`, so register every entity with `TypeOrmModule.forFeature`
+
+## Dependencies
+- Move all `@nestjs/*` packages to the same major together
+- Install with a 7-day release cooldown, e.g. `npm install --before=<date 7 days ago>`
+- Keep `@types/node` on the runtime's major (24), not the latest
+- TypeScript stays on 6.0.x until typescript-eslint and `@nestjs/cli` support 7; `ts-loader` stays on 9.x for the same reason
+- Do not reformat `src/database/migrations/` (`npm run format` touches the generated InitSchema migration; revert it)
 
 ## Git Workflow
 - Feature branches → `development` → `r2d2` (test server deploy)

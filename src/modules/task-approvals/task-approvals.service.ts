@@ -30,13 +30,11 @@ export class TaskApprovalsService {
 
   async getApprovals(filters?: Partial<TaskApproval>): Promise<ApprovalDto[]> {
     const queryOptions = {
-      relations: [
-        'task',
-        'user',
-        'user.profile',
-        'approvedBy',
-        'approvedBy.profile',
-      ],
+      relations: {
+        task: true,
+        user: { profile: true },
+        approvedBy: { profile: true },
+      },
       select: {
         id: true,
         status: true,
@@ -124,7 +122,10 @@ export class TaskApprovalsService {
         status: 'PENDING_APPROVAL',
         user: { id: userId },
       },
-      relations: ['task', 'user'],
+      relations: {
+        task: true,
+        user: true,
+      },
       select: {
         id: true,
         completedAt: true,
@@ -172,7 +173,10 @@ export class TaskApprovalsService {
     // Find the task to be approved
     const approval = await this.taskApprovalRepository.findOne({
       where: { id: approvalId },
-      relations: ['task', 'user'],
+      relations: {
+        task: true,
+        user: true,
+      },
     });
 
     if (!approval) {
@@ -234,7 +238,10 @@ export class TaskApprovalsService {
               task: { id: approval.task.id },
               user: { id: approval.user.id },
             },
-            relations: ['task', 'user'],
+            relations: {
+              task: true,
+              user: true,
+            },
           },
         );
 
@@ -336,7 +343,10 @@ export class TaskApprovalsService {
     // Find the approval
     const approval = await this.taskApprovalRepository.findOne({
       where: { id: approvalId },
-      relations: ['task', 'user'],
+      relations: {
+        task: true,
+        user: true,
+      },
     });
 
     if (!approval) {

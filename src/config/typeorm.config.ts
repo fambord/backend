@@ -7,7 +7,7 @@ export const getTypeOrmConfig = (
   configService: ConfigService,
 ): TypeOrmModuleOptions => {
   const isProduction = configService.get<string>('NODE_ENV') === 'production';
-  const paths = getTypeOrmPaths(join(__dirname, '..'));
+  const paths = getTypeOrmPaths(join(__dirname, '..'), 'js');
 
   return {
     type: 'postgres' as const,
