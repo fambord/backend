@@ -7,7 +7,7 @@
 - URI versioning, default version 1 (`/v1/...`); global `ValidationPipe`
 
 ## Code Style
-- Single quotes, semicolons, 2-space indent, trailing commas (`npm run format` runs Prettier)
+- Single quotes, semicolons, 2-space indent, trailing commas, max line width 80 (`npm run format` runs Prettier)
 - kebab-case file names (e.g., `task-assignments.service.ts`)
 - PascalCase classes, camelCase methods/variables
 - Imports: `src/...` paths across modules, `./` within a module; follow neighboring files
@@ -36,6 +36,7 @@
 Run these before you finish a task. They match CI:
 ```bash
 npm run lint       # runs with --fix, so it can modify files
+npm run format:check   # fix with: npm run format
 npm run build
 npm run test
 npm run test:e2e   # needs Postgres and DB_*/JWT_* env vars
@@ -48,7 +49,14 @@ npm run test:e2e   # needs Postgres and DB_*/JWT_* env vars
 - Install with a 7-day release cooldown, e.g. `npm install --before=<date 7 days ago>`
 - Keep `@types/node` on the runtime's major (24), not the latest
 - TypeScript stays on 6.0.x until typescript-eslint and `@nestjs/cli` support 7; `ts-loader` stays on 9.x for the same reason
-- Do not reformat `src/database/migrations/` (`npm run format` touches the generated InitSchema migration; revert it)
+- Do not reformat `src/database/migrations/` (excluded in `.prettierignore`)
+
+## Formatting and Pre-commit Hook
+- Prettier rules live in `.prettierrc` (single quotes); `.prettierignore` lists excluded paths. Do not override them per file
+- `.vscode/settings.json` formats on save with Prettier and fixes ESLint issues
+- Husky runs `.husky/pre-commit` on every commit: lint-staged (ESLint fix + Prettier on staged files, see `.lintstagedrc.json`), then `npm run typecheck` and `npm run test`
+- Never bypass the hook with `--no-verify`; fix the failure instead
+- e2e tests are not in the hook (they need Postgres); CI runs them
 
 ## Git Workflow
 - Feature branches → `development` → `r2d2` (test server deploy)
