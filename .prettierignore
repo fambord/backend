@@ -1,0 +1,8 @@
+dist
+coverage
+node_modules
+src/database/migrations
+*.md
+.devin
+.github
+package-lock.json
