@@ -26,7 +26,6 @@ jobs:
           DB_NAME: ${{ secrets.DB_NAME }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
           JWT_EXPIRATION: ${{ secrets.JWT_EXPIRATION }}
-          ALLOWANCE_POINTS_PER_DOLLAR: ${{ secrets.ALLOWANCE_POINTS_PER_DOLLAR }}
         run: |
           cat <<EOF > .env
           NODE_ENV=production
@@ -38,7 +37,6 @@ jobs:
           DB_NAME=$DB_NAME
           JWT_SECRET=$JWT_SECRET
           JWT_EXPIRATION=$JWT_EXPIRATION
-          ALLOWANCE_POINTS_PER_DOLLAR=$ALLOWANCE_POINTS_PER_DOLLAR
           EOF
           
       - name: Install & Build
