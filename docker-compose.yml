@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16
+    container_name: fambord-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fambord
+      POSTGRES_PASSWORD: fambord
+      POSTGRES_DB: fambord
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U fambord -d fambord']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:

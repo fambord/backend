@@ -33,16 +33,22 @@ Create a local database using either option below. Then put the credentials in `
 
 ### Option B: Docker
 
+Requires [Docker Engine](https://docs.docker.com/engine/install/) with the Compose plugin. `docker-compose.yml` runs Postgres 16 on port `5432` and keeps its data in the `pgdata` volume.
+
 ```bash
-docker run --name fambord-db \
-  -e POSTGRES_USER=fambord \
-  -e POSTGRES_PASSWORD=fambord \
-  -e POSTGRES_DB=fambord \
-  -p 5432:5432 \
-  -d postgres:16
+docker compose up -d
 ```
 
 In `.env`, set `DB_USERNAME=fambord`, `DB_PASSWORD=fambord`, and `DB_NAME=fambord`.
+
+| Command | Description |
+| --- | --- |
+| `docker compose ps` | Show status and health |
+| `docker compose logs -f db` | Follow the Postgres logs |
+| `docker compose stop` | Stop the database and keep its data |
+| `docker compose down` | Remove the container and keep the data volume |
+| `docker compose down -v` | Remove the container and delete all data |
+| `docker compose exec db psql -U fambord -d fambord` | Open a SQL shell |
 
 ## Installation
 
