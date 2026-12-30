@@ -102,14 +102,16 @@ export class UsersService {
 
     try {
       // Create the user, get the savedUser data
-      const user = this.usersRepository.create(createUserDto);
+      const { firstName, birthDate, ...userData } = createUserDto;
+      const user = this.usersRepository.create(userData);
       const savedUser = await queryRunner.manager.save(user);
 
       // Create the user profile from savedUser with default values
       const defaultProfile = {
         userId: savedUser.id,
         user: savedUser,
-        firstName: '',
+        firstName: firstName ?? '',
+        birthDate: birthDate ?? null,
         bio: 'Not specified...',
         statusEmoji: '😀',
         status: 'New user!',
