@@ -17,6 +17,13 @@ const USER_SELECT_FIELDS: FindOptionsSelect<User> = {
   group: true,
 };
 
+export type UserWithProfileDisplay = Omit<User, 'profile' | 'hashPassword'> & {
+  profile: UserProfile & { piggyBankDisplay: string };
+};
+
+const formatPiggyBank = (cents: number | null | undefined): string =>
+  `$${((cents ?? 0) / 100).toFixed(2)}`;
+
 @Injectable()
 export class UsersService {
   constructor(
@@ -52,9 +59,10 @@ export class UsersService {
     });
   }
 
-  async findByGroup(group: UserGroup): Promise<User[]> {
+  async findByGroup(group: UserGroup): Promise<UserWithProfileDisplay[]> {
+    let users: User[];
     try {
-      return await this.usersRepository.find({
+      users = await this.usersRepository.find({
         where: { group },
         relations: {
           profile: true,
@@ -70,6 +78,13 @@ export class UsersService {
       console.error('Error in findByGroup:', error);
       throw new InternalServerErrorException('Error fetching users by group');
     }
+    return users.map((user) => ({
+      ...user,
+      profile: user.profile && {
+        ...user.profile,
+        piggyBankDisplay: formatPiggyBank(user.profile.piggyBankCents),
+      },
+    }));
   }
 
   async checkUsername(username: string): Promise<User | undefined> {
@@ -148,7 +163,7 @@ export class UsersService {
     }
 
     const piggyBankCents = profile.piggyBankCents ?? 0;
-    const piggyBankDisplay = `$${(piggyBankCents / 100).toFixed(2)}`;
+    const piggyBankDisplay = formatPiggyBank(piggyBankCents);
 
     return {
       userId: profile.user.id,
