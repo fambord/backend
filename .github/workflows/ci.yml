@@ -1,10 +1,8 @@
 name: CI
 
 on:
-  push:
-    branches: [development]
   pull_request:
-    branches: [r2d2]
+    branches: [development, r2d2]
 
 jobs:
   ci:
@@ -26,9 +24,9 @@ jobs:
           --health-retries 5
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm

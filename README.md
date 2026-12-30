@@ -74,7 +74,6 @@ In `.env`, set `DB_USERNAME=fambord`, `DB_PASSWORD=fambord`, and `DB_NAME=fambor
    | `DB_LOGGING` | Optional. `true` logs SQL from the TypeORM CLI |
    | `JWT_SECRET` | Secret used to sign JWTs. Use a long random value |
    | `JWT_EXPIRATION` | Token lifetime, e.g. `8h` |
-   | `ALLOWANCE_POINTS_PER_DOLLAR` | Points-to-dollars conversion rate for allowance payouts |
 
 3. Run the migrations to create the schema:
 
@@ -163,7 +162,7 @@ Merging into `r2d2` triggers `.github/workflows/deploy-r2d2.yml` on the self-hos
 
 ### Required secrets (environment `r2d2`)
 
-`PORT`, `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`, `JWT_SECRET`, `JWT_EXPIRATION`, `ALLOWANCE_POINTS_PER_DOLLAR`
+`PORT`, `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`, `JWT_SECRET`, `JWT_EXPIRATION`
 
 Adding a new env var? Add it in three places: `.env.example`, the `Create .env` step in `deploy-r2d2.yml`, and the `r2d2` environment secrets.
 
