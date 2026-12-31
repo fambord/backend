@@ -8,8 +8,8 @@ import {
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { PartialUserProfileDto } from 'src/modules/users/dto/user-profile.dto';
-import { User, UserGroup } from 'src/modules/users/entities/user.entity';
-import { UsersService } from './users.service';
+import { UserGroup } from 'src/modules/users/entities/user.entity';
+import { UsersService, UserWithProfileDisplay } from './users.service';
 
 @Controller('users')
 export class UsersController {
@@ -24,7 +24,9 @@ export class UsersController {
   @Get('group/:group')
   @ApiOperation({ summary: 'Get the ids of all users in the specified group' })
   @ApiParam({ name: 'group', description: 'User group' })
-  async getIdsByGroup(@Param('group') group: string): Promise<User[]> {
+  async getIdsByGroup(
+    @Param('group') group: string,
+  ): Promise<UserWithProfileDisplay[]> {
     if (!Object.values(UserGroup).includes(group as UserGroup)) {
       throw new BadRequestException(`Invalid user group: ${group}`);
     }

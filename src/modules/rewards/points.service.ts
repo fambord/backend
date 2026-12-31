@@ -24,9 +24,7 @@ export class PointsService {
     });
 
     if (!userProfile) {
-      throw new NotFoundException(
-        `User profile for user ${user.id} not found`,
-      );
+      throw new NotFoundException(`User profile for user ${user.id} not found`);
     }
 
     // Update points

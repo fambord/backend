@@ -39,7 +39,8 @@ export class TaskAssignmentsController {
   })
   @ApiResponse({ status: 404, description: 'User not found' })
   async getAssignedTasks(@Param('userId') userId: string) {
-    const tasks = await this.taskAssignmentsService.findAssignedTasksByUser(userId);
+    const tasks =
+      await this.taskAssignmentsService.findAssignedTasksByUser(userId);
     return {
       count: tasks.length,
       data: tasks,

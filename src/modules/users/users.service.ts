@@ -6,11 +6,23 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserProfileDto } from 'src/modules/users/dto/user-profile.dto';
 import { UserProfile } from 'src/modules/users/entities/user-profile.entity';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, FindOptionsSelect, Repository } from 'typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
 import { User, UserGroup } from './entities/user.entity';
 
-const USER_SELECT_FIELDS: (keyof User)[] = ['id', 'username', 'email', 'group'];
+const USER_SELECT_FIELDS: FindOptionsSelect<User> = {
+  id: true,
+  username: true,
+  email: true,
+  group: true,
+};
+
+export type UserWithProfileDisplay = Omit<User, 'profile' | 'hashPassword'> & {
+  profile: UserProfile & { piggyBankDisplay: string };
+};
+
+const formatPiggyBank = (cents: number | null | undefined): string =>
+  `$${((cents ?? 0) / 100).toFixed(2)}`;
 
 @Injectable()
 export class UsersService {
@@ -38,27 +50,49 @@ export class UsersService {
   async findByUsername(username: string): Promise<User | undefined> {
     return this.usersRepository.findOne({
       where: { username },
-      select: ['id', 'username', 'password', 'group'],
+      select: {
+        id: true,
+        username: true,
+        password: true,
+        group: true,
+      },
     });
   }
 
-  async findByGroup(group: UserGroup): Promise<User[]> {
+  async findByGroup(group: UserGroup): Promise<UserWithProfileDisplay[]> {
+    let users: User[];
     try {
-      return await this.usersRepository.find({
+      users = await this.usersRepository.find({
         where: { group },
-        relations: ['profile'],
-        select: ['username', 'email', 'group', 'profile'],
+        relations: {
+          profile: true,
+        },
+        select: {
+          username: true,
+          email: true,
+          group: true,
+          profile: true,
+        },
       });
     } catch (error) {
       console.error('Error in findByGroup:', error);
       throw new InternalServerErrorException('Error fetching users by group');
     }
+    return users.map((user) => ({
+      ...user,
+      profile: user.profile && {
+        ...user.profile,
+        piggyBankDisplay: formatPiggyBank(user.profile.piggyBankCents),
+      },
+    }));
   }
 
   async checkUsername(username: string): Promise<User | undefined> {
     return this.usersRepository.findOne({
       where: { username },
-      select: ['username'],
+      select: {
+        username: true,
+      },
     });
   }
 
@@ -83,14 +117,16 @@ export class UsersService {
 
     try {
       // Create the user, get the savedUser data
-      const user = this.usersRepository.create(createUserDto);
+      const { firstName, birthDate, ...userData } = createUserDto;
+      const user = this.usersRepository.create(userData);
       const savedUser = await queryRunner.manager.save(user);
 
       // Create the user profile from savedUser with default values
       const defaultProfile = {
         userId: savedUser.id,
         user: savedUser,
-        firstName: '',
+        firstName: firstName ?? '',
+        birthDate: birthDate ?? null,
         bio: 'Not specified...',
         statusEmoji: '😀',
         status: 'New user!',
@@ -117,7 +153,9 @@ export class UsersService {
   async getProfile(userId: string): Promise<UserProfileDto> {
     const profile = await this.userProfileRepository.findOne({
       where: { user: { id: userId } },
-      relations: ['user'],
+      relations: {
+        user: true,
+      },
     });
 
     if (!profile) {
@@ -125,7 +163,7 @@ export class UsersService {
     }
 
     const piggyBankCents = profile.piggyBankCents ?? 0;
-    const piggyBankDisplay = `$${(piggyBankCents / 100).toFixed(2)}`;
+    const piggyBankDisplay = formatPiggyBank(piggyBankCents);
 
     return {
       userId: profile.user.id,

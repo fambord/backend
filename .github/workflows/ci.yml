@@ -1,10 +1,8 @@
 name: CI
 
 on:
-  push:
-    branches: [development]
   pull_request:
-    branches: [r2d2]
+    branches: [development, r2d2]
 
 jobs:
   ci:
@@ -26,16 +24,17 @@ jobs:
           --health-retries 5
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - run: npm ci
-      - run: npm install -g @nestjs/cli
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm run lint
+      - run: npm run format:check
       - run: npm run build
       - run: npm run test
 

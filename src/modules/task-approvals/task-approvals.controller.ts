@@ -5,7 +5,7 @@ import {
   Get,
   Param,
   Patch,
-  UseInterceptors
+  UseInterceptors,
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ApprovalDto } from './dto/approval.dto';
@@ -52,14 +52,17 @@ export class TaskApprovalsController {
   }
 
   @Get('counts/:period/:userId')
-  @ApiOperation({ summary: 'Get count of approved within specified period for a specific user' })
+  @ApiOperation({
+    summary:
+      'Get count of approved within specified period for a specific user',
+  })
   @ApiResponse({
     status: 200,
     description: 'Returns approval counts for the specified period',
   })
   async getApprovalCounts(
     @Param('period') period: 'daily' | 'weekly' | 'monthly',
-    @Param('userId') userId: string
+    @Param('userId') userId: string,
   ) {
     return this.taskApprovalsService.getApprovalCountsByPeriod(period, userId);
   }

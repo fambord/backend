@@ -70,9 +70,7 @@ export class TaskCompletionsService {
     });
 
     if (existingAssignment || existingApproval) {
-      throw new BadRequestException(
-        'This task is already pending approval.',
-      );
+      throw new BadRequestException('This task is already pending approval.');
     }
 
     // Update assignment status

@@ -1,6 +1,11 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectEntityManager, InjectRepository } from '@nestjs/typeorm';
 import { AllowanceLedger } from 'src/modules/allowance/entities/allowance-ledger.entity';
+import { SettingsService } from 'src/modules/settings/settings.service';
 import { UserProfile } from 'src/modules/users/entities/user-profile.entity';
 import { UserGroup } from 'src/modules/users/entities/user.entity';
 import { EntityManager, Repository } from 'typeorm';
@@ -23,26 +28,16 @@ export class AllowanceService {
     private allowanceLedgerRepository: Repository<AllowanceLedger>,
     @InjectEntityManager()
     private entityManager: EntityManager,
+    private settingsService: SettingsService,
   ) {}
 
-  private getRatePointsPerDollar(): number {
-    // TODO: Make this configurable in the UI. (store in db)
-    const raw = process.env.ALLOWANCE_POINTS_PER_DOLLAR;
-    const parsed = raw ? Number.parseInt(raw, 10) : NaN;
-    const rate = Number.isFinite(parsed) ? parsed : 100;
-
-    if (!Number.isFinite(rate) || rate <= 0) {
-      throw new BadRequestException('Invalid ALLOWANCE_POINTS_PER_DOLLAR');
-    }
-
-    return rate;
-  }
-
   async cashoutAllKids(): Promise<CashoutResult[]> {
-    const rate = this.getRatePointsPerDollar();
+    const rate = await this.settingsService.getPointsPerDollar();
 
     const profiles = await this.userProfileRepository.find({
-      relations: ['user'],
+      relations: {
+        user: true,
+      },
       where: {
         user: { group: UserGroup.KID },
       },
@@ -61,11 +56,13 @@ export class AllowanceService {
   }
 
   async cashoutKid(userId: string): Promise<CashoutResult | null> {
-    const rate = this.getRatePointsPerDollar();
+    const rate = await this.settingsService.getPointsPerDollar();
 
     const profile = await this.userProfileRepository.findOne({
       where: { userId },
-      relations: ['user'],
+      relations: {
+        user: true,
+      },
     });
 
     if (!profile) {

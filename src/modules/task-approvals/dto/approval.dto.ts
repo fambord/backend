@@ -1,29 +1,30 @@
 import { Exclude, Expose, Transform } from 'class-transformer';
 import { TaskApproval } from 'src/modules/task-approvals/entities/task-approval.entity';
 
-
-function transformFromTaskApproval<T>(
-  propertyFn: (entity: TaskApproval) => T
-) {
+function transformFromTaskApproval<T>(propertyFn: (entity: TaskApproval) => T) {
   return ({ obj }: { obj: any }) => propertyFn(obj as TaskApproval);
 }
 
 @Exclude()
 export class ApprovalDto {
   @Expose()
-  @Transform(transformFromTaskApproval(approval => approval.id))
+  @Transform(transformFromTaskApproval((approval) => approval.id))
   approvalId: string;
 
   @Expose()
-  @Transform(transformFromTaskApproval(approval => approval.status))
+  @Transform(transformFromTaskApproval((approval) => approval.status))
   approvalStatus: string;
 
   @Expose()
-  @Transform(transformFromTaskApproval(approval => approval.approvedBy?.id))
+  @Transform(transformFromTaskApproval((approval) => approval.approvedBy?.id))
   approvedById: string;
 
   @Expose()
-  @Transform(transformFromTaskApproval(approval => approval.approvedBy?.profile?.avatarUrl))
+  @Transform(
+    transformFromTaskApproval(
+      (approval) => approval.approvedBy?.profile?.avatarUrl,
+    ),
+  )
   approvedByAvatarUrl: string;
 
   @Expose()
@@ -33,27 +34,29 @@ export class ApprovalDto {
   completedAt: Date;
 
   @Expose()
-  @Transform(transformFromTaskApproval(approval => approval.user.id))
+  @Transform(transformFromTaskApproval((approval) => approval.user.id))
   userId: string;
 
   @Expose()
-  @Transform(transformFromTaskApproval(approval => approval.user.profile?.avatarUrl))
+  @Transform(
+    transformFromTaskApproval((approval) => approval.user.profile?.avatarUrl),
+  )
   userAvatarUrl: string;
 
   @Expose()
-  @Transform(transformFromTaskApproval(approval => approval.task.id))
+  @Transform(transformFromTaskApproval((approval) => approval.task.id))
   taskId: string;
 
   @Expose()
-  @Transform(transformFromTaskApproval(approval => approval.task.title))
+  @Transform(transformFromTaskApproval((approval) => approval.task.title))
   taskTitle: string;
 
   @Expose()
-  @Transform(transformFromTaskApproval(approval => approval.task.description))
+  @Transform(transformFromTaskApproval((approval) => approval.task.description))
   taskDescription: string;
 
   @Expose()
-  @Transform(transformFromTaskApproval(approval => approval.task.category))
+  @Transform(transformFromTaskApproval((approval) => approval.task.category))
   taskCategory: string;
 
   @Expose()

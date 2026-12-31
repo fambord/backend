@@ -69,5 +69,4 @@ export class TasksController {
   remove(@Param('taskId') id: string) {
     return this.tasksService.remove(id);
   }
-
 }

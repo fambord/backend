@@ -80,7 +80,7 @@ export class AuthService {
       };
     } catch (error) {
       throw new InternalServerErrorException(
-        `Error while registering user: ${error.message}`,
+        `Error while registering user: ${(error as Error).message}`,
       );
     }
   }

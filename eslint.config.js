@@ -10,7 +10,7 @@ module.exports = [
       parser: typescriptParser,
       globals: {
         node: true,
-        jest: true,
+        vi: true,
       },
     },
     ignores: ['dist', 'eslint.config.js'],

@@ -45,7 +45,9 @@ export class TaskAssignmentsService {
     // Get existing assignments
     const existingAssignments = await this.taskAssignmentRepository.find({
       where: { task: { id: taskId } },
-      relations: ['user'],
+      relations: {
+        user: true,
+      },
     });
 
     // Determine users to add and remove
@@ -67,9 +69,9 @@ export class TaskAssignmentsService {
         {
           task: { id: taskId },
           user: { id: userId },
-          status: 'PENDING_APPROVAL'
+          status: 'PENDING_APPROVAL',
         },
-        { status: 'REJECTED', note: 'User unassigned from task' }
+        { status: 'REJECTED', note: 'User unassigned from task' },
       );
     }
 
@@ -101,7 +103,9 @@ export class TaskAssignmentsService {
 
     const assignments = await this.taskAssignmentRepository.find({
       where: { task: { id: taskId } },
-      relations: ['user'],
+      relations: {
+        user: true,
+      },
     });
 
     return assignments.map((assignment) => ({
@@ -117,7 +121,9 @@ export class TaskAssignmentsService {
 
     const assignments = await this.taskAssignmentRepository.find({
       where: { user: { id: userId } },
-      relations: ['task'],
+      relations: {
+        task: true,
+      },
     });
 
     return assignments.map(
@@ -133,7 +139,9 @@ export class TaskAssignmentsService {
 
     const assignments = await this.taskAssignmentRepository.find({
       where: { task: { id: taskId } },
-      relations: ['user'],
+      relations: {
+        user: true,
+      },
     });
 
     return assignments.map((assignment) => assignment.user);
@@ -144,7 +152,9 @@ export class TaskAssignmentsService {
 
     const assignments = await this.taskAssignmentRepository.find({
       where: { user: { id: userId } },
-      relations: ['task'],
+      relations: {
+        task: true,
+      },
     });
 
     return assignments.map((assignment) => assignment.task);
