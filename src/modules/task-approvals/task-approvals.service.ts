@@ -49,14 +49,18 @@ export class TaskApprovalsService {
         user: {
           id: true,
           profile: {
+            firstName: true,
             avatarUrl: true,
           },
         },
         task: {
           id: true,
+          sequenceNumber: true,
           title: true,
           description: true,
           category: true,
+          frequency: true,
+          pointValue: true,
         },
         pointsPossible: true,
         pointsAwarded: true,
