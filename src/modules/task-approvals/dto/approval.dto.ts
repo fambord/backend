@@ -39,6 +39,12 @@ export class ApprovalDto {
 
   @Expose()
   @Transform(
+    transformFromTaskApproval((approval) => approval.user.profile?.firstName),
+  )
+  userFirstName: string;
+
+  @Expose()
+  @Transform(
     transformFromTaskApproval((approval) => approval.user.profile?.avatarUrl),
   )
   userAvatarUrl: string;
@@ -46,6 +52,12 @@ export class ApprovalDto {
   @Expose()
   @Transform(transformFromTaskApproval((approval) => approval.task.id))
   taskId: string;
+
+  @Expose()
+  @Transform(
+    transformFromTaskApproval((approval) => approval.task.sequenceNumber),
+  )
+  taskSequenceNumber: number;
 
   @Expose()
   @Transform(transformFromTaskApproval((approval) => approval.task.title))
@@ -58,6 +70,14 @@ export class ApprovalDto {
   @Expose()
   @Transform(transformFromTaskApproval((approval) => approval.task.category))
   taskCategory: string;
+
+  @Expose()
+  @Transform(transformFromTaskApproval((approval) => approval.task.frequency))
+  taskFrequency: string;
+
+  @Expose()
+  @Transform(transformFromTaskApproval((approval) => approval.task.pointValue))
+  taskPointValue: number;
 
   @Expose()
   pointsPossible: number;

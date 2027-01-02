@@ -16,6 +16,8 @@
 - Thin controllers, business logic in services
 - Use NestJS built-in exceptions (`NotFoundException`, `ConflictException`, etc.)
 - Prefer `find()` with options over raw queries
+- Change `UserProfile.pointTotal` or `piggyBankCents` only inside a transaction that first loads the profile with `lock: { mode: 'pessimistic_write' }`, filtered by the `userId` column (no relation joins; Postgres rejects `FOR UPDATE` on outer joins). See `PointsService.awardPoints` and `AllowanceService`. The webapp's bulk approve sends approvals in parallel
+- Point columns (`pointTotal`, `pointsAwarded`, `bonusValue`, `pointsPossible`) are integers; never write fractional points
 
 ## Structure
 - Modules in `src/modules/[name]/`: `[name].module.ts`, `.controller.ts`, `.service.ts`, `dto/`, `entities/`

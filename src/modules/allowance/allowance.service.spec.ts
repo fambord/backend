@@ -19,6 +19,7 @@ describe('AllowanceService', () => {
     save: ReturnType<typeof vi.fn>;
   };
   let settingsService: { getPointsPerDollar: ReturnType<typeof vi.fn> };
+  let allowanceLedgerRepository: { find: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     profile = { userId, pointTotal: 250, piggyBankCents: 0 };
@@ -40,13 +41,38 @@ describe('AllowanceService', () => {
       ),
     };
     settingsService = { getPointsPerDollar: vi.fn(() => Promise.resolve(100)) };
+    allowanceLedgerRepository = { find: vi.fn(() => Promise.resolve([])) };
 
     service = new AllowanceService(
       userProfileRepository as unknown as Repository<UserProfile>,
-      {} as Repository<AllowanceLedger>,
+      allowanceLedgerRepository as unknown as Repository<AllowanceLedger>,
       entityManager as unknown as EntityManager,
       settingsService as unknown as SettingsService,
     );
+  });
+
+  describe('getLedger', () => {
+    it('returns all entries newest first when no user is given', async () => {
+      await service.getLedger();
+
+      expect(allowanceLedgerRepository.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: undefined,
+          order: { createdAt: 'DESC' },
+        }),
+      );
+    });
+
+    it('filters entries by user', async () => {
+      await service.getLedger(userId);
+
+      expect(allowanceLedgerRepository.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { user: { id: userId } },
+          order: { createdAt: 'DESC' },
+        }),
+      );
+    });
   });
 
   describe('cashoutKid', () => {

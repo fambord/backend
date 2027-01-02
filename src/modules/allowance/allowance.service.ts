@@ -31,6 +31,27 @@ export class AllowanceService {
     private settingsService: SettingsService,
   ) {}
 
+  async getLedger(userId?: string): Promise<AllowanceLedger[]> {
+    return this.allowanceLedgerRepository.find({
+      where: userId ? { user: { id: userId } } : undefined,
+      relations: { user: { profile: true } },
+      select: {
+        id: true,
+        createdAt: true,
+        pointsBefore: true,
+        pointsConverted: true,
+        pointsAfter: true,
+        ratePointsPerDollar: true,
+        amountCents: true,
+        user: {
+          id: true,
+          profile: { userId: true, firstName: true, avatarUrl: true },
+        },
+      },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
   async cashoutAllKids(): Promise<CashoutResult[]> {
     const rate = await this.settingsService.getPointsPerDollar();
 

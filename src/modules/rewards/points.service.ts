@@ -20,7 +20,8 @@ export class PointsService {
 
     // Find the user profile
     const userProfile = await manager.findOne(UserProfile, {
-      where: { user: { id: user.id } },
+      where: { userId: user.id },
+      lock: { mode: 'pessimistic_write' },
     });
 
     if (!userProfile) {
